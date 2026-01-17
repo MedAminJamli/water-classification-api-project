@@ -1,0 +1,11 @@
+    return jsonify({
+        "message": "Water Quality Classification API",
+        "version": "2.0.0",
+        "documentation": "/api-docs",
+        "authentication": {
+            "login": "/api/v1/login",
+            "note": "Use Bearer token in Authorization header for protected endpoints"
+        },
+        "endpoints": {
+            "public": [
+                "/api/v1/health",

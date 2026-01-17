@@ -1,0 +1,693 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Quality Classifier - Premium Edition</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Premium Animated Water Background */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .water-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1200 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.83C51.17,117.72,132.32,130,192,120,245.41,111.1,281.87,83.47,321.39,56.44Z" fill="%2300b4d8"/></svg>');
+            background-size: 50% 120px;
+            animation: waveMove 25s linear infinite;
+        }
+
+        .wave:nth-child(2) {
+            bottom: 20px;
+            opacity: 0.6;
+            animation: waveMove 18s linear infinite reverse;
+        }
+
+        @keyframes waveMove {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .app-container {
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: white;
+            /* Changed from transparent gradient as requested */
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #00b4d8;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00b4d8;
+            background: rgba(0, 180, 216, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px rgba(0, 180, 216, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0, 180, 216, 0.4);
+        }
+
+        .btn:disabled {
+            background: #4a5568;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .alert {
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .tab-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 16px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #00b4d8;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 180, 216, 0.3);
+        }
+
+        .result-box {
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-drinkable {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid #22c55e;
+            color: #86efac;
+        }
+
+        .result-non-drinkable {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+        }
+
+        .user-badge {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: none;
+            color: #fca5a5;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .section-divider {
+            margin: 40px 0;
+            border: 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand-item-hover:hover {
+            background: rgba(0, 180, 216, 0.1);
+            color: #00b4d8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="water-animation">
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const API_BASE = "http://localhost:8080/api";
+
+        function App() {
+            let initialUser = null;
+            try {
+                const saved = localStorage.getItem('user');
+                if (saved && saved !== 'undefined') initialUser = JSON.parse(saved);
+            } catch (e) { console.error("Auth init error", e); }
+
+            const [user, setUser] = React.useState(initialUser);
+            const [token, setToken] = React.useState(localStorage.getItem('token'));
+            const [activeTab, setActiveTab] = React.useState('predict');
+            const [loading, setLoading] = React.useState(false);
+            const [error, setError] = React.useState(null);
+
+            // Brand-related State
+            const [brandResult, setBrandResult] = React.useState(null);
+            const [allBrands, setAllBrands] = React.useState([]);
+            const [searchCharacteristic, setSearchCharacteristic] = React.useState({ char: 'pH', value: 7.2 });
+            const [newBrand, setNewBrand] = React.useState({
+                brand_name: '', pH: 7.2, turbidity: 0.5, conductivity: 400,
+                TDS: 300, hardness: 150, chloride: 50, sulfate: 40,
+                nitrate: 5, temperature: 18, water_type: 'Mineral',
+                company: '', source_location: '', region: ''
+            });
+
+            // Prediction State
+            const [predictData, setPredictData] = React.useState({
+                pH: 7.2, Turbidity: 2.5, Conductivity: 450,
+                TDS: 320, Hardness: 180, Chloride: 120,
+                Sulfate: 85, Nitrate: 15, Temperature: 22.5
+            });
+            const [prediction, setPrediction] = React.useState(null);
+
+            // Login Data
+            const [loginData, setLoginData] = React.useState({ username: 'expert', password: 'expert123' });
+
+            const handleLogin = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setError(null);
+                try {
+                    const loginPayload = loginData.username === 'client'
+                        ? { username: 'client', password: '' }
+                        : loginData;
+
+                    const res = await fetch(`${API_BASE}/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(loginPayload)
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        setToken(data.token);
+                        localStorage.setItem('token', data.token);
+                        setUser(data.user);
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                        setActiveTab('predict');
+                    } else {
+                        setError(data.error || "Login failed");
+                    }
+                } catch (err) { setError("Server unreachable"); }
+                setLoading(false);
+            };
+
+            const handleLogout = () => {
+                setToken(null);
+                setUser(null);
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                setActiveTab('predict');
+            };
+
+            const handlePredict = async (e) => {
+                if (e) e.preventDefault();
+                setLoading(true);
+                setError(null);
+                try {
+                    const res = await fetch(`${API_BASE}/v1/predict`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(predictData)
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        setPrediction(data);
+                    } else {
+                        setError(data.error || "Prediction failed");
+                    }
+                } catch (err) { setError("Prediction service error"); }
+                setLoading(false);
+            };
+
+            return (
+                <div className="app-container">
+                    {user && (
+                        <div className="user-badge">
+                            <span>👤 {user.username} ({user.role})</span>
+                            <button className="logout-btn" onClick={handleLogout}>Logout</button>
+                        </div>
+                    )}
+
+                    <div className="header">
+                        <h1>🌊 WaterQuality Pro</h1>
+                        <p>Enterprise-Grade Intelligent Water Analysis</p>
+                    </div>
+
+                    <div className="main-content">
+                        <div className="card">
+                            <div className="tab-container">
+                                <button className={`tab ${activeTab === 'predict' ? 'active' : ''}`} onClick={() => setActiveTab('predict')}>Analyze</button>
+                                <button className={`tab ${activeTab === 'brands' ? 'active' : ''}`} onClick={() => setActiveTab('brands')}>Brands</button>
+                                {!user && <button className={`tab ${activeTab === 'login' ? 'active' : ''}`} onClick={() => setActiveTab('login')}>Login</button>}
+                            </div>
+
+                            {activeTab === 'login' && !user && (
+                                <div>
+                                    <h2>Login to Access Secure Features</h2>
+                                    <form onSubmit={handleLogin}>
+                                        <div className="form-group">
+                                            <label>Username</label>
+                                            <input type="text" value={loginData.username} onChange={e => setLoginData({ ...loginData, username: e.target.value })} required />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Password</label>
+                                            <input
+                                                type="password"
+                                                value={loginData.password}
+                                                onChange={e => setLoginData({ ...loginData, password: e.target.value })}
+                                                disabled={loginData.username === 'client'}
+                                                placeholder={loginData.username === 'client' ? 'Passwordless login active' : 'Password'}
+                                            />
+                                        </div>
+                                        <button className="btn" type="submit" disabled={loading}>
+                                            {loading ? 'Authenticating...' : 'Secure Login'}
+                                        </button>
+                                    </form>
+                                </div>
+                            )}
+
+                            {activeTab === 'predict' && (
+                                <div>
+                                    <h2>Physicochemical Prediction</h2>
+                                    <form onSubmit={handlePredict}>
+                                        <div className="form-grid">
+                                            {Object.keys(predictData).map(key => (
+                                                <div className="form-group" key={key}>
+                                                    <label>{key}</label>
+                                                    <input
+                                                        type="number"
+                                                        step="0.01"
+                                                        value={predictData[key]}
+                                                        onChange={e => setPredictData({ ...predictData, [key]: parseFloat(e.target.value) })}
+                                                        required
+                                                    />
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <button className="btn" type="submit" disabled={loading}>
+                                            {loading ? 'Processing Model...' : 'Run Prediction'}
+                                        </button>
+                                    </form>
+                                </div>
+                            )}
+
+                            {activeTab === 'brands' && (
+                                <div>
+                                    <h2>Tunisian Water Explorer</h2>
+
+                                    <h3>Quick Name Search</h3>
+                                    <div className="form-group" style={{ display: 'flex', gap: '10px' }}>
+                                        <input
+                                            type="text"
+                                            id="searchBrandName"
+                                            placeholder="Brand Name (e.g. Safia)"
+                                            style={{ flex: 2 }}
+                                        />
+                                        <button
+                                            className="btn"
+                                            style={{ flex: 1, marginTop: 0 }}
+                                            onClick={async () => {
+                                                const name = document.getElementById('searchBrandName').value;
+                                                if (!name) return;
+                                                setLoading(true);
+                                                try {
+                                                    const res = await fetch(`${API_BASE}/v1/water-brands/${encodeURIComponent(name)}`);
+                                                    const data = await res.json();
+                                                    if (res.ok) setBrandResult(data);
+                                                    else setError("Brand not found");
+                                                } catch (e) { setError("Search failed"); }
+                                                setLoading(false);
+                                            }}
+                                        >
+                                            Details
+                                        </button>
+                                    </div>
+
+                                    <div className="section-divider"></div>
+
+                                    <div style={{ textAlign: 'center', marginBottom: '30px' }}>
+                                        <button
+                                            className="btn"
+                                            style={{ background: 'rgba(0, 180, 216, 0.1)', border: '1px solid #00b4d8', color: '#00b4d8', width: 'auto', padding: '10px 30px' }}
+                                            onClick={async () => {
+                                                setLoading(true);
+                                                try {
+                                                    const res = await fetch(`${API_BASE}/v1/water-brands`);
+                                                    const data = await res.json();
+                                                    if (res.ok) {
+                                                        setAllBrands(data);
+                                                        setBrandResult(null); // Clear single result when browsing all
+                                                    } else setError("Failed to load brands");
+                                                } catch (e) { setError("Network error"); }
+                                                setLoading(false);
+                                            }}
+                                        >
+                                            🌐 Browse All Tunisian Brands
+                                        </button>
+                                    </div>
+
+                                    {allBrands.length > 0 && !brandResult && (
+                                        <div style={{ maxHeight: '300px', overflowY: 'auto', background: 'rgba(0,0,0,0.2)', borderRadius: '12px', padding: '10px', marginBottom: '20px' }}>
+                                            {allBrands.map(b => (
+                                                <div
+                                                    key={b.brand_id}
+                                                    style={{ display: 'flex', justifyContent: 'space-between', padding: '12px', borderBottom: '1px solid rgba(255,255,255,0.05)', cursor: 'pointer' }}
+                                                    onClick={() => { setBrandResult(b); setAllBrands([]); }}
+                                                    className="brand-item-hover"
+                                                >
+                                                    <span style={{ fontWeight: 600 }}>{b.brand_name}</span>
+                                                    <span style={{ opacity: 0.6, fontSize: '0.8rem' }}>{b.water_type} • pH {b.pH}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    <h3>Search by Characteristic</h3>
+                                    <div className="form-group" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                                        <select
+                                            value={searchCharacteristic.char}
+                                            onChange={(e) => setSearchCharacteristic({ ...searchCharacteristic, char: e.target.value })}
+                                        >
+                                            <option value="pH">pH</option>
+                                            <option value="TDS">TDS</option>
+                                            <option value="turbidity">Turbidity</option>
+                                            <option value="hardness">Hardness</option>
+                                            <option value="nitrate">Nitrate</option>
+                                        </select>
+                                        <input
+                                            type="number"
+                                            step="0.1"
+                                            value={searchCharacteristic.value}
+                                            onChange={(e) => setSearchCharacteristic({ ...searchCharacteristic, value: parseFloat(e.target.value) })}
+                                        />
+                                        <button
+                                            className="btn"
+                                            style={{ marginTop: 0 }}
+                                            onClick={async () => {
+                                                setLoading(true);
+                                                try {
+                                                    const res = await fetch(`${API_BASE}/v1/water-brands/search?characteristic=${searchCharacteristic.char}&value=${searchCharacteristic.value}`);
+                                                    const data = await res.json();
+                                                    console.log("Search Result:", data);
+                                                    if (res.ok && data.results && data.results.length > 0) {
+                                                        setBrandResult(data.results[0]);
+                                                    } else {
+                                                        setError("No brands found matching this criteria");
+                                                    }
+                                                } catch (e) { setError("Search failed"); }
+                                                setLoading(false);
+                                            }}
+                                        >
+                                            Filter
+                                        </button>
+                                    </div>
+
+                                    {brandResult && (
+                                        <div className="result-box result-drinkable">
+                                            <h3>{brandResult.brand_name}</h3>
+                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginTop: '15px', textAlign: 'left', fontSize: '0.9rem' }}>
+                                                <div><span opacity="0.7">Type:</span> {brandResult.water_type}</div>
+                                                <div><span opacity="0.7">pH:</span> {brandResult.pH}</div>
+                                                <div><span opacity="0.7">TDS:</span> {brandResult.tds || brandResult.TDS} mg/L</div>
+                                                <div><span opacity="0.7">Hardness:</span> {brandResult.hardness} mg/L</div>
+                                                <div><span opacity="0.7">Region:</span> {brandResult.region || 'N/A'}</div>
+                                                <div><span opacity="0.7">Company:</span> {brandResult.company || 'N/A'}</div>
+                                            </div>
+                                            {/* IMAGE PLACEMENT: Add brand image here if available */}
+                                            {/* <img src={`/images/${brandResult.brand_name}.jpg`} style={{ width: '100%', borderRadius: '10px', marginTop: '15px' }} /> */}
+                                        </div>
+                                    )}
+
+                                    {user?.role === 'expert' && (
+                                        <div className="expert-management" style={{ marginTop: '40px', padding: '20px', background: 'rgba(0, 180, 216, 0.05)', borderRadius: '16px', border: '1px dashed #00b4d8' }}>
+                                            <h3>Expert Management</h3>
+                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                                                {Object.keys(newBrand).map(key => (
+                                                    <div key={key} className="form-group">
+                                                        <label style={{ fontSize: '0.7rem' }}>{key.replace('_', ' ')}</label>
+                                                        <input
+                                                            type={typeof newBrand[key] === 'number' ? 'number' : 'text'}
+                                                            step="0.01"
+                                                            value={newBrand[key]}
+                                                            onChange={(e) => setNewBrand({ ...newBrand, [key]: e.target.type === 'number' ? parseFloat(e.target.value) : e.target.value })}
+                                                            placeholder={key}
+                                                        />
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <button className="btn" disabled={loading} onClick={async () => {
+                                                setLoading(true);
+                                                try {
+                                                    const res = await fetch(`${API_BASE}/v1/water-brands`, {
+                                                        method: 'POST',
+                                                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                                                        body: JSON.stringify(newBrand)
+                                                    });
+                                                    const data = await res.json();
+                                                    if (res.ok) alert("Brand registered and saved to CSV!");
+                                                    else setError(data.error);
+                                                } catch (e) { setError("Expert action failed"); }
+                                                setLoading(false);
+                                            }}>Register New Brand</button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="card">
+                            <h2>Live Analytics</h2>
+                            {error && <div className="alert alert-error">{error}</div>}
+
+                            {prediction ? (
+                                <div className={`result-box ${prediction.prediction === 'Drinkable' ? 'result-drinkable' : 'result-non-drinkable'}`}>
+                                    <h3 style={{ fontSize: '2rem' }}>{prediction.prediction.toUpperCase()}</h3>
+                                    <p style={{ margin: '15px 0', opacity: 0.9 }}>Confidence: {(prediction.confidence * 100).toFixed(1)}%</p>
+                                    {prediction.failed_parameters.length > 0 && (
+                                        <div style={{ textAlign: 'left', marginTop: '20px' }}>
+                                            <strong style={{ display: 'block', marginBottom: '10px' }}>Failed Parameters:</strong>
+                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                                {prediction.failed_parameters.map(p => (
+                                                    <span key={p} style={{ background: 'rgba(239, 68, 68, 0.2)', padding: '4px 10px', borderRadius: '8px', fontSize: '0.8rem' }}>{p}</span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <div style={{ textAlign: 'center', opacity: 0.6, padding: '40px' }}>
+                                    <p>Perform an analysis or search to see results here.</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
